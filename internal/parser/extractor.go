@@ -65,10 +65,17 @@ type OptionsExtractor interface {
 // Extract dispatches one request through the optional options-aware capability,
 // falling back to the base Extractor contract for ordinary languages/plugins.
 func Extract(e Extractor, filePath string, src []byte, opts ExtractionOptions) (*ExtractionResult, error) {
+	var result *ExtractionResult
+	var err error
 	if oe, ok := e.(OptionsExtractor); ok {
-		return oe.ExtractWithOptions(filePath, src, opts)
+		result, err = oe.ExtractWithOptions(filePath, src, opts)
+	} else {
+		result, err = e.Extract(filePath, src)
 	}
-	return e.Extract(filePath, src)
+	if err == nil && result != nil && AssetClassOf(e) == "" {
+		indexSourceComments(e, src, result)
+	}
+	return result, err
 }
 
 // PreParser is an optional Extractor capability: a source-rewriting hook run
@@ -171,6 +178,8 @@ func AssetClassOf(e Extractor) AssetClass {
 // own trees internally — the contract pipeline degrades to its regex
 // fallback for those languages.
 type ExtractionResult struct {
+	treeCommentSource []byte
+	treeComments      []locatedComment
 	// ParseChecked is a successful full native parse's explicit syntax
 	// verdict. A zero error count without this bit is unknown, never clean.
 	// Producers set both scalars before releasing their native tree.

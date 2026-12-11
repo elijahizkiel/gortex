@@ -419,6 +419,8 @@ func runDaemonStart(cmd *cobra.Command, _ []string) error {
 	}
 	warmupTask := newDaemonWarmup(cmd.Context())
 	defer warmupTask.cancel()
+	mapTask := newDaemonWarmup(cmd.Context())
+	defer mapTask.cancel()
 	compactionTask := newDaemonWarmup(cmd.Context())
 	defer compactionTask.cancel()
 	// catchupTask retries a failed startup resolve. It is separate from the
@@ -475,6 +477,7 @@ func runDaemonStart(cmd *cobra.Command, _ []string) error {
 	cancelBackground := func() {
 		// Revoke every independent producer before the first ownership join.
 		startupReporter.Cancel()
+		mapTask.cancel()
 		warmupTask.cancel()
 		compactionTask.cancel()
 		catchupTask.cancel()
@@ -496,6 +499,7 @@ func runDaemonStart(cmd *cobra.Command, _ []string) error {
 		// The retry holds the mutation admission gate, so join it before the
 		// watcher stop waits for batches parked behind that gate. It is
 		// already canceled, and a warmup still running cannot start it.
+		joinDaemonTask(mapTask, "source_maps", logger)
 		joinDaemonTask(catchupTask, "warmup_catchup_retry", logger)
 		stopDaemonWarmup(warmupTask, controller, logger)
 		joinDaemonCompaction(compactionTask, logger)
@@ -687,6 +691,9 @@ func runDaemonStart(cmd *cobra.Command, _ []string) error {
 		v1.SetConversationGuard(tokenlessAllowedHosts(daemonExtraHosts()), tokenFn)
 
 		httpHandoff.publish(composeDaemonHTTPHandler(streamH, v1, tokenFn, daemonHTTPCORSOrigin))
+		if state.multiIndexer != nil {
+			mapTask.start(func(ctx context.Context) { v1.RunSourceMaps(ctx, state.multiIndexer, controller.IsReady) })
+		}
 		logger.Info("daemon: HTTP surface configured (/mcp + /v1)",
 			zap.String("addr", httpAddr),
 			zap.Bool("authenticated", token != ""),

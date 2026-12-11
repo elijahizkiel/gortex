@@ -427,6 +427,15 @@ func (p *BasePin) Witnessed() bool {
 	return p != nil && p.state != nil && p.witness.present
 }
 
+// AcceptedSource identifies the committed repository input captured by this
+// pin. Derived readers can compare it across polls without retaining a lease.
+func (p *BasePin) AcceptedSource() (RawRepositorySourceWitness, bool) {
+	if !p.Witnessed() || !p.witness.available || p.state.rawOwner == nil {
+		return RawRepositorySourceWitness{}, false
+	}
+	return RawRepositorySourceWitness{Owner: *p.state.rawOwner, Revision: p.witness.revision, Fingerprint: p.witness.fingerprint}, true
+}
+
 // OwnerPinned reports whether a registered repository owner is held for this
 // pin's lifetime, so that closing its admission drains behind the request.
 func (p *BasePin) OwnerPinned() bool {

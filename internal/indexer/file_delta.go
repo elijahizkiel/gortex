@@ -343,7 +343,7 @@ const (
 
 var presentationMetaKeys = map[string]struct{}{
 	"body": {}, "comment": {}, "comments": {}, "doc": {},
-	"documentation": {}, "search_doc": {}, "section_text": {},
+	parser.CommentKey: {}, parser.CommentDigestKey: {}, "documentation": {}, "search_doc": {}, "section_text": {},
 	"snippet": {}, "source": {}, "source_text": {},
 }
 

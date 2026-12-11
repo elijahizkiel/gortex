@@ -50,6 +50,7 @@ import (
 // a ConfigManager and an event hub respectively, wired via
 // SetConfigManager / SetEventHub after construction.
 type Handler struct {
+	maps          sourceMaps
 	mcpServer     *mcpserver.MCPServer
 	graph         graph.Store
 	repoSnapshot  repoSnapshotCache
@@ -150,6 +151,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) registerRoutes() {
+	h.registerMaps()
 	h.mux.HandleFunc("GET /v1/health", h.handleHealth)
 	h.mux.HandleFunc("GET /v1/tools", h.handleListTools)
 	h.mux.HandleFunc("POST /v1/tools/", h.handleToolCall)

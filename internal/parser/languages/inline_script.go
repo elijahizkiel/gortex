@@ -65,10 +65,11 @@ func delegateInlineScriptSlice(delegate parser.Extractor, content []byte, lineOf
 		return nil
 	}
 	virtual := filePath + "#script:" + strconv.Itoa(lineOffset+1)
-	sub, err := delegate.Extract(virtual, content)
+	sub, err := parser.Extract(delegate, virtual, content, parser.ExtractionOptions{})
 	if err != nil || sub == nil {
 		return nil
 	}
+	defer sub.ReleaseTree()
 	var file *graph.Node
 	for _, n := range sub.Nodes {
 		if n == nil {
@@ -84,6 +85,7 @@ func delegateInlineScriptSlice(delegate parser.Extractor, content []byte, lineOf
 		}
 		if n.StartLine > 0 {
 			n.StartLine += lineOffset
+			parser.ShiftSourceComments(n, lineOffset)
 		}
 		if n.EndLine > 0 {
 			n.EndLine += lineOffset

@@ -90,6 +90,8 @@ Both endpoints share a bounded cache keyed by preview type, scope and graph revi
 
 ## Web UI
 
+The daemon also serves a source-comment relationship viewer at `/v1/maps/ui`. [Source-comment maps](source-comment-maps.md)
+
 The web UI lives in its own repo at [`gortexhq/web`](https://github.com/gortexhq/web) so it can be deployed independently of the backend (Vercel / a static host / your own Next.js deployment). It's a standalone Next.js 15 app that talks to the daemon's HTTP surface over `/v1/*`:
 
 ```bash

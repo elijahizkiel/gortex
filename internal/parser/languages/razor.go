@@ -171,10 +171,11 @@ func (e *RazorExtractor) delegateRazorCode(content []byte, lineOffset int, wrapP
 	}
 	virtual := filePath + "#code"
 	wrapped := []byte(wrapPrefix + string(content) + wrapSuffix)
-	sub, err := e.cs.Extract(virtual, wrapped)
+	sub, err := parser.Extract(e.cs, virtual, wrapped, parser.ExtractionOptions{})
 	if err != nil || sub == nil {
 		return
 	}
+	defer sub.ReleaseTree()
 	// The wrapper prefix occupies one line per newline it carries, so a wrapped
 	// line W is content line W-(prefix lines); combined with the block's host
 	// offset that is lineOffset-(prefix lines).
@@ -196,6 +197,7 @@ func (e *RazorExtractor) delegateRazorCode(content []byte, lineOffset int, wrapP
 		n.Language = "razor"
 		if n.StartLine > 0 {
 			n.StartLine += shift
+			parser.ShiftSourceComments(n, shift)
 		}
 		if n.EndLine > 0 {
 			n.EndLine += shift
