@@ -1,4 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gortex · Relationship maps</title><link rel="stylesheet" href="/v1/maps/assets/style.css"><script defer src="/v1/maps/assets/view.js"></script></head>
-<body><header><h1>Gortex <span>/ Relationship maps</span></h1><form id="controls">
-<label>Repository<select id="repo"></select></label><label>Relationship<select id="view"></select></label><label>Find a card<input id="query" type="search"></label><button>Search</button></form></header>
-<main><section><p id="status" role="status"></p><div id="graph"><svg id="lines" aria-hidden="true"></svg><div id="cards"></div></div><button id="more" hidden>Next page</button></section><aside id="detail" hidden></aside></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gortex · Relationship maps</title>
+  <link rel="stylesheet" href="/v1/maps/assets/style.css">
+  <script defer src="/v1/maps/assets/view.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Gortex <span>/ Relationship maps</span></h1>
+    <form id="controls">
+      <label>Repository<select id="repo"></select></label>
+      <label>Relationship<select id="view"></select></label>
+      <label>Find a card<input id="query" type="search"></label>
+      <button>Search</button>
+    </form>
+  </header>
+  <main>
+    <nav id="return" aria-label="Directory"></nav>
+    <p id="status" role="status"></p>
+    <div id="graph">
+      <svg id="lines" aria-hidden="true"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10" fill="#14786d"/></marker></defs><g></g></svg>
+      <div id="cards"></div>
+    </div>
+    <nav id="pages" aria-label="Pagination"></nav>
+    <section id="detail" hidden></section>
+  </main>
+</body>
+</html>

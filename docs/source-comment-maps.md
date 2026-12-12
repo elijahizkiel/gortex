@@ -11,7 +11,11 @@ gortex daemon start --detach --http-addr 127.0.0.1:7411
 gortex track --loading-wait 1m --wait .
 ```
 
-Open `http://127.0.0.1:7411/v1/maps/ui`. If an existing daemon was started without HTTP, restart it with the listener option. The repository appears when its first map set is published. Select a relationship, search by card name, or page through the results. Each card has a bookmarkable address. Browser Back returns to the previous selection.
+Open `http://127.0.0.1:7411/v1/maps/ui`. If an existing daemon was started without HTTP, restart it with the listener option. The repository appears when its first map set is published. The viewer opens the Calls directory. Choose a relationship and search by component name. The directory shows each component’s kind and indexed file path so you can distinguish methods with the same name.
+
+Select a card to open its direct relationships. Incoming neighbors appear on the left and outgoing neighbors on the right. On a narrow screen the groups stack vertically. Each neighbor label describes its relationship to the selected component. A reciprocal neighbor appears once with both directions, and a recursive call loops back to its own card.
+
+Use Next page to see more neighbors of a busy component. The selected component stays in view. The URL records the repository, relationship, search, selected card and page. Browser Back restores the previous selection or directory page. Back to directory returns to the component search.
 
 | View | Meaning of an arrow |
 | --- | --- |
@@ -36,7 +40,7 @@ gortex call index_repository --arg path="$PWD"
 
 The existing daemon tracks files, resolves symbols and persists the graph. Its map worker listens to graph-change events, coalesces changes, and periodically checks tracked repositories and revisions. It builds all four views before publishing a repository bundle. SQLite supplies one committed snapshot for the build. A previous published bundle stays readable during regeneration. On daemon restart the worker reconstructs the in-memory views from the persisted index.
 
-The browser fetches the manifest every three seconds. On a new revision it reloads the selected relationship and focused card. Selecting a different relationship reads the existing bundle. Save-to-display time includes file watching, indexing, building and browser polling.
+The browser fetches the manifest every three seconds. On a new revision it reloads the selected relationship and focused card. If the component was removed, the viewer offers a link back to the directory. Selecting a different relationship reads the existing bundle. Save-to-display time includes file watching, indexing, building and browser polling.
 
 ## HTTP interface
 
@@ -50,5 +54,13 @@ All routes use the existing daemon HTTP access controls. Discover the repository
 | `/v1/maps/ui` | Embedded browser application. |
 
 A superseded revision returns 409. Refresh the manifest and retry the view. A removed card or unknown source range returns 404.
+
+## Browser verification
+
+On Linux with Python Playwright and Chromium available, run the following from the checkout with a freshly built CLI. The test creates its own temporary repository and daemon, checks directory and graph navigation, and edits fixture files to verify live publication.
+
+```sh
+python3 scripts/test-map-viewer.py /path/to/gortex
+```
 
 See the [implementation report](source-comment-maps-report.md) for verification results and language coverage.
